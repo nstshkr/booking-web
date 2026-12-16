@@ -8,7 +8,7 @@
 
 ```shell
 docker run --rm -p 8000:8000 ghcr.io/nstshkr/booking-server:latest
-
+```
 После запуска откройте сайт приложения и укажите адрес сервера http://localhost:8000 — он сохранится в localStorage.
 
 Команды
@@ -16,7 +16,8 @@ docker run --rm -p 8000:8000 ghcr.io/nstshkr/booking-server:latest
 npm ci
 npm run lint
 npm run test
-npm run build```
+npm run build
+```
 
 Сайт приложения
 https://nstshkr.github.io/booking-web/
