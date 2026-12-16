@@ -6,12 +6,18 @@ export default function App() {
   const [rooms, setRooms] = useState([]);
   const [bookings, setBookings] = useState([]);
   const [message, setMessage] = useState('');
+  const [isError, setIsError] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loggedIn, setLoggedIn] = useState(Boolean(getToken()));
   const [roomId, setRoomId] = useState('');
   const [startTime, setStartTime] = useState('2030-01-01T10:00');
   const [endTime, setEndTime] = useState('2030-01-01T12:00');
+
+  const notify = (text, error = false) => {
+    setMessage(text);
+    setIsError(error);
+  };
 
   const loadRooms = async () => {
     const list = await apiRequest('/rooms');
@@ -35,9 +41,9 @@ export default function App() {
       setServerUrl(saved);
       await apiRequest('/health');
       await loadRooms();
-      setMessage('Соединение установлено, адрес сохранён в localStorage');
+      notify('Соединение установлено, адрес сохранён в localStorage');
     } catch (e) {
-      setMessage(`Ошибка: ${e.message}`);
+      notify(`Ошибка: ${e.message}`, true);
     }
   };
 
@@ -47,9 +53,9 @@ export default function App() {
         method: 'POST',
         body: JSON.stringify({ email, password }),
       });
-      setMessage('Пользователь зарегистрирован. Теперь войдите.');
+      notify('Пользователь зарегистрирован. Теперь войдите.');
     } catch (e) {
-      setMessage(`Ошибка: ${e.message}`);
+      notify(`Ошибка: ${e.message}`, true);
     }
   };
 
@@ -58,9 +64,9 @@ export default function App() {
       await login(email, password);
       setLoggedIn(true);
       await loadBookings();
-      setMessage('Вход выполнен');
+      notify('Вход выполнен');
     } catch (e) {
-      setMessage(`Ошибка: ${e.message}`);
+      notify(`Ошибка: ${e.message}`, true);
     }
   };
 
@@ -68,7 +74,7 @@ export default function App() {
     setToken('');
     setLoggedIn(false);
     setBookings([]);
-    setMessage('Вы вышли из аккаунта');
+    notify('Вы вышли из аккаунта');
   };
 
   const handleBook = async () => {
@@ -82,9 +88,9 @@ export default function App() {
         }),
       });
       await loadBookings();
-      setMessage('Комната успешно забронирована');
+      notify('Комната успешно забронирована');
     } catch (e) {
-      setMessage(`Ошибка: ${e.message}`);
+      notify(`Ошибка: ${e.message}`, true);
     }
   };
 
@@ -92,102 +98,126 @@ export default function App() {
     try {
       await apiRequest(`/bookings/${id}/cancel`, { method: 'PATCH' });
       await loadBookings();
-      setMessage('Бронь отменена');
+      notify('Бронь отменена');
     } catch (e) {
-      setMessage(`Ошибка: ${e.message}`);
+      notify(`Ошибка: ${e.message}`, true);
     }
   };
 
   return (
-    <div style={{ maxWidth: 720, margin: '2rem auto', fontFamily: 'sans-serif' }}>
-      <h1>Бронирование репетиционных комнат</h1>
+    <div className="page">
+      <header className="header">
+        <h1>Бронирование репетиционных комнат</h1>
+        <p>Подключение к FastAPI-серверу и управление бронями</p>
+      </header>
 
-      <section style={{ marginBottom: '1.5rem' }}>
-        <h3>1. Адрес сервера</h3>
-        <input
-          aria-label="Адрес сервера"
-          value={serverUrl}
-          onChange={(e) => setServerUrl(e.target.value)}
-          placeholder="http://localhost:8000"
-          style={{ width: 300, marginRight: 8 }}
-        />
-        <button onClick={handleConnect}>Сохранить и подключиться</button>
+      <section className="card">
+        <h3 className="card-title">1. Адрес сервера</h3>
+        <div className="row">
+          <input
+            className="grow"
+            aria-label="Адрес сервера"
+            value={serverUrl}
+            onChange={(e) => setServerUrl(e.target.value)}
+            placeholder="http://localhost:8000"
+          />
+          <button className="btn-primary" onClick={handleConnect}>
+            Сохранить и подключиться
+          </button>
+        </div>
       </section>
 
-      <section style={{ marginBottom: '1.5rem' }}>
-        <h3>2. Авторизация</h3>
-        <input
-          aria-label="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="email"
-          style={{ marginRight: 8 }}
-        />
-        <input
-          aria-label="Пароль"
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          placeholder="пароль"
-          style={{ marginRight: 8 }}
-        />
-        {!loggedIn ? (
-          <>
-            <button onClick={handleRegister} style={{ marginRight: 8 }}>Регистрация</button>
-            <button onClick={handleLogin}>Войти</button>
-          </>
-        ) : (
-          <button onClick={handleLogout}>Выйти</button>
-        )}
+      <section className="card">
+        <h3 className="card-title">2. Авторизация</h3>
+        <div className="row">
+          <input
+            className="grow"
+            aria-label="Email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="email@example.com"
+          />
+          <input
+            className="grow"
+            aria-label="Пароль"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="Пароль"
+          />
+          {!loggedIn ? (
+            <>
+              <button className="btn-secondary" onClick={handleRegister}>
+                Регистрация
+              </button>
+              <button className="btn-primary" onClick={handleLogin}>
+                Войти
+              </button>
+            </>
+          ) : (
+            <button className="btn-secondary" onClick={handleLogout}>
+              Выйти
+            </button>
+          )}
+        </div>
       </section>
 
-      <section style={{ marginBottom: '1.5rem' }}>
-        <h3>3. Бронирование</h3>
-        <select
-          aria-label="Комната"
-          value={roomId}
-          onChange={(e) => setRoomId(e.target.value)}
-          style={{ marginRight: 8 }}
-        >
-          <option value="">-- выберите комнату --</option>
-          {rooms.map((r) => (
-            <option key={r.id} value={r.id}>
-              {r.name} (мест: {r.capacity})
-            </option>
-          ))}
-        </select>
-        <input
-          aria-label="Начало"
-          value={startTime}
-          onChange={(e) => setStartTime(e.target.value)}
-          style={{ marginRight: 8 }}
-        />
-        <input
-          aria-label="Конец"
-          value={endTime}
-          onChange={(e) => setEndTime(e.target.value)}
-          style={{ marginRight: 8 }}
-        />
-        <button onClick={handleBook} disabled={!roomId}>Забронировать</button>
+      <section className="card">
+        <h3 className="card-title">3. Бронирование</h3>
+        <div className="row">
+          <select
+            className="grow"
+            aria-label="Комната"
+            value={roomId}
+            onChange={(e) => setRoomId(e.target.value)}
+          >
+            <option value="">-- выберите комнату --</option>
+            {rooms.map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.name} (мест: {r.capacity})
+              </option>
+            ))}
+          </select>
+          <input
+            aria-label="Начало"
+            value={startTime}
+            onChange={(e) => setStartTime(e.target.value)}
+          />
+          <input
+            aria-label="Конец"
+            value={endTime}
+            onChange={(e) => setEndTime(e.target.value)}
+          />
+          <button className="btn-primary" onClick={handleBook} disabled={!roomId}>
+            Забронировать
+          </button>
+        </div>
+
+        {message && <div className={`alert ${isError ? 'error' : ''}`}>{message}</div>}
       </section>
 
       {bookings.length > 0 && (
-        <section style={{ marginBottom: '1.5rem' }}>
-          <h3>Мои брони</h3>
-          <ul>
+        <section className="card">
+          <h3 className="card-title">Мои брони</h3>
+          <ul className="booking-list">
             {bookings.map((b) => (
-              <li key={b.id}>
-                Комната #{b.room_id}: {b.start_time} — {b.end_time} ({b.status}){' '}
+              <li key={b.id} className="booking-item">
+                <span>
+                  <strong>Комната #{b.room_id}</strong> — {b.start_time} — {b.end_time}{' '}
+                  <span className={`badge ${b.status === 'active' ? 'active' : 'cancelled'}`}>
+                    {b.status === 'active' ? 'активна' : 'отменена'}
+                  </span>
+                </span>
                 {b.status === 'active' && (
-                  <button onClick={() => handleCancel(b.id)}>Отменить</button>
+                  <button className="btn-danger" onClick={() => handleCancel(b.id)}>
+                    Отменить
+                  </button>
                 )}
               </li>
             ))}
           </ul>
         </section>
       )}
-
-      {message && <p><strong>{message}</strong></p>}
     </div>
   );
 }
